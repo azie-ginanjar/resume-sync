@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ payload.candidate_name }} - Resume</title>
+    <style>
+        @page {
+            margin: 0.5in;
+        }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10pt;
+            line-height: 1.35;
+            color: #000;
+            margin: 0;
+            padding: 0;
+        }
+        .header {
+            display: table;
+            width: 100%;
+            margin-bottom: 25px;
+        }
+        .header-col {
+            display: table-cell;
+            vertical-align: middle;
+            width: 33.33%;
+        }
+        .header-left {
+            text-align: left;
+        }
+        .header-center {
+            text-align: center;
+        }
+        .header-right {
+            text-align: right;
+        }
+        h1 {
+            font-size: 20pt;
+            margin: 0;
+            font-weight: normal;
+        }
+        .contact-text {
+            font-size: 9pt;
+            line-height: 1.4;
+        }
+        .contact-text a {
+            color: #000;
+            text-decoration: none;
+        }
+        h2 {
+            font-size: 12pt;
+            color: #0d47a1;
+            border-bottom: 2px solid #0d47a1;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            padding-bottom: 2px;
+            font-weight: bold;
+        }
+        .section-content {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        .exp-header {
+            display: table;
+            width: 100%;
+            font-weight: bold;
+        }
+        .exp-role {
+            display: table-cell;
+            text-align: left;
+            width: 35%;
+        }
+        .exp-company {
+            display: table-cell;
+            text-align: center;
+            width: 30%;
+        }
+        .exp-duration {
+            display: table-cell;
+            text-align: right;
+            width: 35%;
+        }
+        ul {
+            margin-top: 5px;
+            margin-bottom: 18px;
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-col header-left contact-text">
+            {% if payload.contact_info.location %}<div>{{ payload.contact_info.location }}</div>{% endif %}
+            {% if payload.contact_info.email %}<div>{{ payload.contact_info.email }}</div>{% endif %}
+            {% if payload.contact_info.phone %}<div>{{ payload.contact_info.phone }}</div>{% endif %}
+        </div>
+        <div class="header-col header-center">
+            <h1>{{ payload.candidate_name }}</h1>
+        </div>
+        <div class="header-col header-right contact-text">
+            {% if payload.contact_info.linkedin %}<div>{{ payload.contact_info.linkedin }}</div>{% endif %}
+            {% if payload.contact_info.github %}<div>{{ payload.contact_info.github }}</div>{% endif %}
+        </div>
+    </div>
+
+    <h2>Professional Summary</h2>
+    <div class="section-content">
+        {{ payload.professional_summary }}
+    </div>
+
+    <h2>Work Experience</h2>
+    <div class="section-content">
+        {% for exp in payload.work_experience %}
+        <div class="exp-item">
+            <div class="exp-header">
+                <div class="exp-role">{{ exp.role }}</div>
+                <div class="exp-company">{{ exp.company }}</div>
+                <div class="exp-duration">{{ exp.duration }}</div>
+            </div>
+            <ul>
+                {% for bullet in exp.bullets %}
+                <li>{{ bullet.tailored }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+    </div>
+
+    <h2>Technologies and Languages</h2>
+    <div class="section-content">
+        <ul>
+            <li><strong>Skills:</strong> {{ payload.skills | join(', ') }}</li>
+        </ul>
+    </div>
+
+    {% if payload.education %}
+    <h2>Education</h2>
+    <div class="section-content">
+        <ul>
+            {% for edu in payload.education %}
+            <li><strong>{{ edu.degree }}</strong>, {{ edu.university }}. <span style="float: right; font-weight: bold;">{{ edu.year }}</span></li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if payload.projects %}
+    <h2>Projects</h2>
+    <div class="section-content">
+        <ul>
+            {% for proj in payload.projects %}
+            <li><strong>{{ proj.name }}</strong> - {{ proj.description }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if payload.certifications or payload.awards %}
+    <h2>Certifications & Awards</h2>
+    <div class="section-content">
+        <ul>
+            {% for cert in payload.certifications %}
+            <li><strong>{{ cert.name }}</strong> - {{ cert.year }}</li>
+            {% endfor %}
+            {% for award in payload.awards %}
+            <li><strong>{{ award.name }}</strong> - {{ award.year }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+</body>
+</html>

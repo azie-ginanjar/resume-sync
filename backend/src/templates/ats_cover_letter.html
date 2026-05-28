@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ payload.candidate_name }} - Cover Letter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 11pt;
+            line-height: 1.6;
+            color: #000;
+            margin: 0;
+            padding: 20px;
+        }
+        .header {
+            margin-bottom: 40px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 15px;
+        }
+        h1 {
+            font-size: 20pt;
+            margin: 0 0 5px 0;
+        }
+        .contact-info {
+            font-size: 10pt;
+            color: #333;
+        }
+        .content {
+            margin-top: 20px;
+        }
+        p {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ payload.candidate_name }}</h1>
+        <div class="contact-info">
+            {{ payload.contact_info.email }}<br>
+            {% if payload.contact_info.phone %}{{ payload.contact_info.phone }}<br>{% endif %}
+            {% if payload.contact_info.location %}{{ payload.contact_info.location }}{% endif %}
+        </div>
+    </div>
+
+    <div class="content">
+        <p>{{ payload.cover_letter.greeting }}</p>
+        
+        <p>{{ payload.cover_letter.opening_hook }}</p>
+
+        {% for paragraph in payload.cover_letter.body_paragraphs %}
+        <p>{{ paragraph }}</p>
+        {% endfor %}
+
+        <p>{{ payload.cover_letter.closing }}</p>
+        <p>{{ payload.candidate_name }}</p>
+    </div>
+</body>
+</html>

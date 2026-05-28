@@ -1,0 +1,60 @@
+services:
+  # ============================================================
+  # Main Application Container
+  # Serves both the compiled React frontend and the FastAPI backend.
+  # ============================================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cv_tailor_app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ============================================================
+  # Async Task Worker Container
+  # Runs the CrewAI pipeline to process CVs asynchronously.
+  # ============================================================
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cv_tailor_worker
+    command: python -m src.worker
+    env_file:
+      - .env
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ============================================================
+  # Redis Container
+  # Handles asynchronous task queuing and credit caching.
+  # ============================================================
+  redis:
+    image: redis:7-alpine
+    container_name: cv_tailor_redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+
+volumes:
+  redis_data:
